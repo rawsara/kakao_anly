@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #eef1f4;
+  --color-surface: #ffffff;
+  --color-ink: #1c2330;
+  --color-sub: #5e6875;
+  --color-faint: #8c96a3;
+  --color-line: #d6dce3;
+  --color-bubble: #fae7a0;
+  --color-accent: var(--accent, #4a5a66);
+  --color-accent-soft: var(--accent-soft, #e3e7ea);
+  --color-danger: #b42318;
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-pretendard), system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* 말풍선 꼬리 */
+.bubble-left,
+.bubble-right {
+  position: relative;
+}
+.bubble-left::before,
+.bubble-right::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+}
+.bubble-left::before {
+  left: -6px;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+.bubble-right::before {
+  right: -6px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+.typing-dot {
+  animation: typing 1.2s infinite ease-in-out;
+}
