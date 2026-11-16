@@ -219,6 +219,28 @@ const Report = forwardRef<HTMLDivElement, Props>(function Report({ result, ai, o
         </Section>
       )}
 
+      {/* 5-1. 대화의 흐름 (기억 노트에서 뽑은 중요한 순간) */}
+      {report && report.timeline.length > 0 && (
+        <Section title="우리 대화의 흐름" desc="대화 전체에서 중요했던 순간을 시간순으로 골랐어요.">
+          <Panel>
+            <ol className="relative ml-1.5 border-l-2 border-line">
+              {report.timeline.map((t, i) => (
+                <li key={i} className="relative pb-5 pl-5 last:pb-0">
+                  <span
+                    className="absolute -left-[7px] top-[7px] size-3 rounded-full border-2 border-surface"
+                    style={{ background: rel.accent }}
+                  />
+                  <p className="num text-[13.5px] font-bold" style={{ color: rel.accent }}>
+                    {t.when}
+                  </p>
+                  <p className="mt-0.5 text-[15.5px] leading-relaxed">{t.what}</p>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        </Section>
+      )}
+
       {/* 6. 주제 */}
       <Section title="무슨 얘기를 하나" desc={report ? '대화 일부를 읽고 AI가 어림한 비율이에요.' : undefined}>
         {report && (

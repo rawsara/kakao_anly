@@ -31,6 +31,10 @@ export interface ParsedChat {
   totalLines: number;
   /** 어떤 패턴에도 안 맞고 이어 붙일 앞 메시지도 없던 줄 수 */
   failedLines: number;
+  /** 여러 파일을 합쳤을 때만: 합친 txt 수, 건너뛴 파일, 겹쳐서 뺀 메시지 수 */
+  sourceFiles?: number;
+  skippedFiles?: string[];
+  duplicates?: number;
 }
 
 export interface AnalysisSettings {

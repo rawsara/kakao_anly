@@ -35,6 +35,15 @@ export const AiReportSchema = z.object({
       }),
     )
     .describe('어워드 3~5개. 2명 대화면 빈 배열 가능'),
+  timeline: z
+    .array(
+      z.object({
+        when: z.string().describe('언제. YYYY.MM 또는 YYYY.MM.DD'),
+        what: z.string().describe('무슨 일이 있었는지 한 문장, 50자 이내'),
+      }),
+    )
+    .default([])
+    .describe('대화 전체에서 중요했던 순간 3~8개, 시간순'),
   roomAnalysis: z
     .array(z.object({ heading: z.string(), body: z.string() }))
     .describe('차분한 분석 2~4개 문단. heading 15자 이내, body 3~5문장'),
@@ -76,6 +85,7 @@ export function tidyReport(r: AiReport): AiReport {
       signaturePhrases: s.signaturePhrases.slice(0, 3).map((p) => cut(p, 20)),
     })),
     awards: r.awards.slice(0, 5),
+    timeline: r.timeline.slice(0, 8).map((t) => ({ when: cut(t.when, 14), what: cut(t.what, 80) })),
     roomAnalysis: r.roomAnalysis.slice(0, 4),
   };
 }

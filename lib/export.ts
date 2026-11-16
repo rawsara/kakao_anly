@@ -1,6 +1,7 @@
 'use client';
 
 import { getFontEmbedCSS, toCanvas } from 'html-to-image';
+import { platform, type SaveFile } from './platform';
 
 const BG = '#eef1f4';
 const MAX_CANVAS_HEIGHT = 16000;
@@ -34,19 +35,13 @@ function canvasToBlob(c: HTMLCanvasElement): Promise<Blob> {
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'));
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+export function saveFiles(files: SaveFile[]) {
+  return platform.saveFiles(files);
 }
 
 /** 모바일에서 파일 공유가 되면 true */
 export function canShareFiles(): boolean {
+  if (!platform.shareEnabled) return false;
   if (typeof navigator === 'undefined' || !navigator.canShare) return false;
   try {
     return navigator.canShare({ files: [new File([new Blob()], 'a.png', { type: 'image/png' })] });

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { AnalysisSettings, ParsedChat } from '@/lib/types';
 import { RELATIONSHIPS, getRelationship, sizeWarning } from '@/lib/relationships';
 import { dayKey } from '@/lib/stats';
+import { platform } from '@/lib/platform';
 
 type PeriodId = 'all' | '3m' | '1y' | 'custom';
 const PERIODS: { id: PeriodId; label: string }[] = [
@@ -103,6 +104,18 @@ export default function SettingsStep({
             <dd className="mt-0.5 font-semibold">{real.length.toLocaleString()}개</dd>
           </div>
         </dl>
+        {(chat.sourceFiles ?? 1) > 1 && (
+          <p className="num mt-4 text-[13.5px] text-sub">
+            파일 {chat.sourceFiles}개를 하나로 합쳤어요.
+            {chat.duplicates ? ` 겹치는 메시지 ${chat.duplicates.toLocaleString()}개는 한 번만 셌어요.` : ''}
+          </p>
+        )}
+        {chat.skippedFiles && chat.skippedFiles.length > 0 && (
+          <p className="mt-2 text-[13.5px] text-sub">
+            카카오톡 대화 형식이 아니라서 건너뛴 파일: {chat.skippedFiles.slice(0, 5).join(', ')}
+            {chat.skippedFiles.length > 5 ? ` 외 ${chat.skippedFiles.length - 5}개` : ''}
+          </p>
+        )}
         {failRatio > 0.01 && (
           <p className="mt-4 text-[13.5px] text-sub">
             {(failRatio * 100).toFixed(1)}%의 줄을 읽지 못했어요. 결과가 조금 부정확할 수 있어요.
@@ -258,6 +271,7 @@ export default function SettingsStep({
           </span>
         </label>
 
+        {platform.needsAccessCode && (
         <div>
           <label htmlFor="code" className="text-[17px] font-bold">
             접근 코드
@@ -280,6 +294,7 @@ export default function SettingsStep({
             </p>
           )}
         </div>
+        )}
 
         <button
           type="submit"

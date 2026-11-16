@@ -15,7 +15,7 @@ import {
   requestAiReport,
   type LocalResult,
 } from '@/lib/analyze';
-import { canShareFiles, downloadBlob, reportToPdfBlob, reportToPngBlobs, shareFiles } from '@/lib/export';
+import { canShareFiles, reportToPdfBlob, reportToPngBlobs, saveFiles, shareFiles } from '@/lib/export';
 
 type Step = 'upload' | 'settings' | 'loading' | 'report';
 
@@ -46,7 +46,7 @@ export default function Home() {
 
   async function fetchAi(local: LocalResult, code: string): Promise<'ok' | 'bad_code' | 'error'> {
     try {
-      const report = await requestAiReport(local.payload!, code);
+      const report = await requestAiReport(local.payload!, code, setStage);
       setAi({ status: 'ok', report: localizeReport(report, local.displayByAlias) });
       return 'ok';
     } catch (e) {
@@ -76,7 +76,7 @@ export default function Home() {
       return;
     }
 
-    setStage('AI가 대화를 읽는 중');
+    setStage(local.payload.chunks?.length ? '대화를 구간별로 읽을 준비 중' : 'AI가 대화를 읽는 중');
     const outcome = await fetchAi(local, code);
     if (outcome === 'bad_code') {
       setCodeError(errorMessage('bad_code'));
@@ -152,11 +152,11 @@ function ReportView({
   const savePng = () =>
     run('png', async () => {
       const blobs = await reportToPngBlobs(reportRef.current!);
-      blobs.forEach((b, i) => downloadBlob(b, blobs.length > 1 ? `카톡리포트_${i + 1}.png` : '카톡리포트.png'));
+      await saveFiles(blobs.map((b, i) => ({ name: blobs.length > 1 ? `카톡리포트_${i + 1}.png` : '카톡리포트.png', blob: b })));
     });
   const savePdf = () =>
     run('pdf', async () => {
-      downloadBlob(await reportToPdfBlob(reportRef.current!), '카톡리포트.pdf');
+      await saveFiles([{ name: '카톡리포트.pdf', blob: await reportToPdfBlob(reportRef.current!) }]);
     });
   const share = () =>
     run('share', async () => {

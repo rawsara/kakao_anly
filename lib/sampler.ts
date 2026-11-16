@@ -18,7 +18,7 @@ function makeRandom(seed: number) {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function renderLine(m: Message, alias: AliasMap): string {
+export function renderLine(m: Message, alias: AliasMap): string {
   const d = new Date(m.ts);
   let text = m.text.replace(/\s*\n\s*/g, ' / ');
   if (text.length > MAX_MSG_CHARS) text = text.slice(0, MAX_MSG_CHARS) + '…';
@@ -34,7 +34,7 @@ function renderSession(session: Message[], alias: AliasMap): string[] {
     .map((m) => renderLine(m, alias));
 }
 
-function monthLabel(ts: number) {
+export function monthLabel(ts: number) {
   const d = new Date(ts);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 }

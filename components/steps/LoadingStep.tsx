@@ -7,7 +7,7 @@ export default function LoadingStep({ stage }: { stage: string }) {
         ))}
       </div>
       <p className="mt-5 text-[22px] font-bold">{stage}</p>
-      <p className="mt-1.5 text-[15px] text-sub">보통 10~40초 걸려요. 이 탭을 닫으면 처음부터 다시 해야 해요.</p>
+      <p className="mt-1.5 text-[15px] text-sub">대화 길이에 따라 10초에서 몇 분까지 걸려요. 이 탭을 닫으면 처음부터 다시 해야 해요.</p>
     </div>
   );
 }

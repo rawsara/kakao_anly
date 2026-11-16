@@ -1,0 +1,9 @@
+@import "../app/globals.css";
+@source "../app";
+@source "../components";
+@source "../lib";
+@source "../artifact";
+
+:root {
+  --font-pretendard: 'Pretendard';
+}

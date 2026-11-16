@@ -7,7 +7,7 @@ import { getRelationship, type Relationship } from '@/lib/relationships';
 import { BarList, Heatmap } from '@/components/charts/Charts';
 import { WEEKDAY_NAMES, fmtDate, fmtHour, n } from '@/lib/format';
 import { dayKey } from '@/lib/stats';
-import { CARD_H, CARD_W, canShareFiles, cardFileName, cardToBlob, downloadBlob, shareFiles } from '@/lib/export';
+import { CARD_H, CARD_W, canShareFiles, cardFileName, cardToBlob, saveFiles, shareFiles } from '@/lib/export';
 
 function Frame({ rel, title, children }: { rel: Relationship; title?: string; children: React.ReactNode }) {
   return (
@@ -123,6 +123,28 @@ function buildCards(result: LocalResult, report: AiReport | null) {
               </li>
             ))}
           </ul>
+        </Frame>
+      ),
+    });
+  }
+
+  if (report && report.timeline.length >= 3) {
+    cards.push({
+      key: 'timeline',
+      label: '흐름',
+      node: (
+        <Frame rel={rel} title="우리 대화의 흐름">
+          <ol className="my-auto ml-3 border-l-4 border-line">
+            {report.timeline.slice(0, 6).map((t, i) => (
+              <li key={i} className="relative pb-14 pl-14 last:pb-0">
+                <span className="absolute -left-[18px] top-[14px] size-8 rounded-full border-[6px] border-paper" style={{ background: rel.accent }} />
+                <p className="num text-[34px] font-bold" style={{ color: rel.accent }}>
+                  {t.when}
+                </p>
+                <p className="mt-2 text-[46px] font-semibold leading-snug">{t.what}</p>
+              </li>
+            ))}
+          </ol>
         </Frame>
       ),
     });
@@ -270,7 +292,9 @@ export default function ShareCards({ result, report }: { result: LocalResult; re
           disabled={!!busy}
           onClick={() =>
             run('all', async () => {
-              for (let i = 0; i < cards.length; i++) downloadBlob(await blobOf(i), cardFileName(i));
+              const files = [];
+              for (let i = 0; i < cards.length; i++) files.push({ name: cardFileName(i), blob: await blobOf(i) });
+              await saveFiles(files);
             })
           }
           className="rounded-[10px] bg-ink px-4 py-2.5 text-[15px] font-bold text-white disabled:opacity-50"
@@ -318,7 +342,7 @@ export default function ShareCards({ result, report }: { result: LocalResult; re
               <button
                 type="button"
                 disabled={!!busy}
-                onClick={() => run('one-' + i, async () => downloadBlob(await blobOf(i), cardFileName(i)))}
+                onClick={() => run('one-' + i, async () => saveFiles([{ name: cardFileName(i), blob: await blobOf(i) }]))}
                 className="font-semibold underline-offset-4 hover:underline disabled:opacity-50"
               >
                 {busy === 'one-' + i ? '저장 중…' : '이 카드 저장'}
